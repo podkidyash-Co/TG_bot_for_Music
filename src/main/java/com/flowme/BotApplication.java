@@ -1,5 +1,7 @@
 package com.flowme;
 
+import com.flowme.core.report.ReportDialog;
+import com.flowme.core.user.UserRegistry;
 import com.flowme.telegram.CommandRouter;
 import com.flowme.telegram.FlowmeMusicBot;
 import com.flowme.telegram.command.*;
@@ -10,6 +12,10 @@ import org.yaml.snakeyaml.Yaml;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -28,16 +34,27 @@ public class BotApplication {
                      new TelegramBotsLongPollingApplication()) {
 
             TelegramClient telegramClient = new OkHttpTelegramClient(botToken);
-
+            UserRegistry users = new UserRegistry();
+            ReportDialog dialog = new ReportDialog(users, report -> {
+                try {
+                    Files.writeString(Path.of("messages.txt"),
+                            report.userId() + " | " + report.problem().title() + " | "
+                                    + report.description() + System.lineSeparator(),
+                            StandardCharsets.UTF_8, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+                } catch (IOException e) {
+                    System.err.println("Не удалось сохранить жалобу: " + e.getMessage());
+                }
+            });
             List<CommandHandler> handlers = new ArrayList<>();
 
             // 1. Простые команды
+            handlers.add(new CommandReport(dialog));
             handlers.add(new StartCommand());
             handlers.add(new AboutCommand());
             handlers.add(new AuthorCommand());
 
             // 2. /report: ей нужен telegramClient, чтобы отправлять сообщения
-            handlers.add(new CommandReport(telegramClient));
+
 
             // 3. HelpCommand всегда последней: ей нужен весь список
             handlers.add(new HelpCommand(handlers));
@@ -45,7 +62,7 @@ public class BotApplication {
             // 4. Роутер
             CommandRouter router = new CommandRouter(handlers);
 
-            botsApplication.registerBot(botToken, new FlowmeMusicBot(telegramClient, router));
+            botsApplication.registerBot(botToken, new FlowmeMusicBot(telegramClient, router,dialog));
             System.out.println("Бот успешно запущен и готов к работе!");
 
             Thread.currentThread().join();
