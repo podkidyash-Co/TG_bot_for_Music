@@ -16,6 +16,7 @@ out/
 # Секреты (токены)
 application.yml
 config.properties
+messages.txt
 
 
 # OS-мусор
