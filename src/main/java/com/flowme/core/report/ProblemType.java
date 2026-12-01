@@ -33,7 +33,6 @@ public enum ProblemType {
                 return Optional.of(values()[n - 1]);
             }
         } catch (NumberFormatException ignored) {
-            // не число: вернём пустой результат
         }
         return Optional.empty();
     }

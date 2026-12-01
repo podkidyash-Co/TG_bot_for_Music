@@ -13,7 +13,6 @@ import org.telegram.telegrambots.meta.api.objects.message.Message;
 import org.telegram.telegrambots.meta.exceptions.TelegramApiException;
 import org.telegram.telegrambots.meta.generics.TelegramClient;
 
-/** Адаптер к Telegram: единственное место, где используются типы библиотеки. */
 @Component
 public class FlowmeMusicBot implements LongPollingSingleThreadUpdateConsumer {
     private static final Logger log = LoggerFactory.getLogger(FlowmeMusicBot.class);
@@ -38,7 +37,6 @@ public class FlowmeMusicBot implements LongPollingSingleThreadUpdateConsumer {
         long chatId = message.getChatId();
         long userId = message.getFrom().getId();
 
-        // 1. Если идёт диалог /report, сообщение отдаём ему
         if (dialog.isActive(userId)) {
             String reply = dialog.handle(userId, text);
             if (reply != null) {
@@ -47,7 +45,6 @@ public class FlowmeMusicBot implements LongPollingSingleThreadUpdateConsumer {
             return;
         }
 
-        // 2. Обычные команды
         if (!text.startsWith("/")) {
             return;
         }
