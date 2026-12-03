@@ -29,7 +29,6 @@ public class ReportDialog {
         return users.get(userId).state() != UserState.IDLE;
     }
 
-    /** Вызывается командой /report. Если диалог уже шёл, начинается заново. */
     public String start(long userId) {
         User user = users.get(userId);
         user.reset();
@@ -38,7 +37,7 @@ public class ReportDialog {
                 + "\n\nОтправьте номер (/cancel для отмены)";
     }
 
-    /** Обрабатывает обычное сообщение, пока диалог активен. */
+
     public String handle(long userId, String text) {
         User user = users.get(userId);
         String input = text.trim();

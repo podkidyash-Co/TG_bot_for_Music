@@ -2,7 +2,6 @@ package com.flowme.core.report;
 
 import java.util.Optional;
 
-/** Список проблем, о которых можно сообщить через /report. */
 public enum ProblemType {
     TRACK_NOT_FOUND("Трек не найден"),
     WRONG_TRACK_INFO("Неверная информация о треке"),
@@ -21,7 +20,6 @@ public enum ProblemType {
         return title;
     }
 
-    /** Номер в меню: от 1 до values().length. */
     public int number() {
         return ordinal() + 1;
     }
