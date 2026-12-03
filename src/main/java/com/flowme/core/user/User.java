@@ -4,7 +4,6 @@ import com.flowme.core.report.ProblemType;
 
 import java.util.Objects;
 
-/** Пользователь бота и его текущее состояние в диалоге /report. */
 public class User {
 
     private final long id;
@@ -32,20 +31,20 @@ public class User {
         return description;
     }
 
-    /** IDLE -> CHOOSING */
+    // IDLE -> CHOOSING
     public void startReport() {
         requireState(UserState.IDLE);
         state = UserState.CHOOSING;
     }
 
-    /** CHOOSING -> DESCRIBING */
+    // CHOOSING -> DESCRIBING
     public void choose(ProblemType problem) {
         requireState(UserState.CHOOSING);
         this.problem = Objects.requireNonNull(problem);
         state = UserState.DESCRIBING;
     }
 
-    /** DESCRIBING -> CONFIRMING */
+    // DESCRIBING -> CONFIRMING
     public void describe(String text) {
         requireState(UserState.DESCRIBING);
         if (text == null || text.isBlank()) {
@@ -55,7 +54,7 @@ public class User {
         state = UserState.CONFIRMING;
     }
 
-    /** Любое состояние -> IDLE (отмена или завершение). */
+    // -> IDLE
     public void reset() {
         state = UserState.IDLE;
         problem = null;

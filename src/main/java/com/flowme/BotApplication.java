@@ -47,16 +47,12 @@ public class BotApplication {
             });
             List<CommandHandler> handlers = new ArrayList<>();
 
-            // 1. Простые команды
             handlers.add(new CommandReport(dialog));
             handlers.add(new StartCommand());
             handlers.add(new AboutCommand());
             handlers.add(new AuthorCommand());
 
-            // 2. /report: ей нужен telegramClient, чтобы отправлять сообщения
 
-
-            // 3. HelpCommand всегда последней: ей нужен весь список
             handlers.add(new HelpCommand(handlers));
 
             // 4. Роутер
@@ -72,7 +68,6 @@ public class BotApplication {
         }
     }
 
-    /** Порядок поиска: переменная окружения, аргумент запуска, application.yml. */
     private static String loadToken(String[] args) {
         String token = System.getenv("BOT_TOKEN");
         if ((token == null || token.isBlank()) && args.length > 0) {
