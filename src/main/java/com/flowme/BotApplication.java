@@ -2,6 +2,7 @@ package com.flowme;
 
 import com.flowme.client.StubTrackInfoClient;
 import com.flowme.core.port.TrackInfoClient;
+import com.flowme.core.service.MusicStorageService;
 import com.flowme.core.service.TrackService;
 import com.flowme.core.storage.FileTrackMemory;
 import com.flowme.telegram.CommandRouter;
@@ -14,14 +15,31 @@ import org.yaml.snakeyaml.Yaml;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 
 public class BotApplication {
 
     public static void main(String[] args) {
+        // 1. Инициализируем сервис памяти (подгрузит уже сохраненные треки из memory.txt)
+        MusicStorageService storageService = new MusicStorageService("data/tracks_memory.txt", "data/tracks_queue.txt");
+
+        // 2. Запускаем фоновую закачку из файла очереди при старте
+        CompletableFuture.runAsync(() -> {
+            try {
+                Path queuePath = Path.of("data/tracks_queue.txt");
+                if (Files.exists(queuePath)) {
+                    String rawQueue = Files.readString(queuePath);
+                    storageService.processQueue(rawQueue);
+                }
+            } catch (Exception e) {
+                System.err.println("Ошибка при фоновой загрузке очереди: " + e.getMessage());
+            }
+        });
         String botToken = loadToken(args);
         if (botToken == null || botToken.isBlank()) {
             System.err.println("Токен не найден: задайте BOT_TOKEN, аргумент запуска "
@@ -34,12 +52,12 @@ public class BotApplication {
 
             TelegramClient telegramClient = new OkHttpTelegramClient(botToken);
 
+
             // --- слой данных: txt-память + stub API ---
             Path dataDir = Path.of("data");
             FileTrackMemory memory = new FileTrackMemory(dataDir);
-            TrackInfoClient trackClient = new StubTrackInfoClient();
+            TrackInfoClient trackClient = new StubTrackInfoClient(storageService);
             TrackService trackService = new TrackService(trackClient, memory);
-
             List<CommandHandler> handlers = new ArrayList<>();
 
             // 1. Простые команды
